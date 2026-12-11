@@ -1,34 +1,51 @@
 import { profile } from "@/content/portfolio";
+import { ThemeToggle } from "./ThemeToggle";
 
 /** One "page" of the presentation: running header, body, page number. */
 export function Slide({
   id,
   page,
-  dark = false,
+  tone = "default",
+  showHeaderToggle = false,
   children,
 }: {
   id: string;
   page?: number;
-  dark?: boolean;
+  tone?: "default" | "alt";
+  showHeaderToggle?: boolean;
   children: React.ReactNode;
 }) {
+  const isHero = id === "top";
   return (
     <section
       id={id}
-      className={`gutter flex min-h-svh flex-col pt-8 pb-20 md:pt-11 ${
-        dark ? "bg-black text-white" : "bg-white text-ink"
-      }`}
+      className={`gutter relative flex min-h-svh scroll-mt-2 flex-col pt-6 pb-24 transition-colors duration-300 sm:pt-8 md:pt-11 md:pb-24 ${
+        tone === "alt" ? "bg-bg-alt text-ink" : "bg-bg text-ink"
+      } ${isHero ? "" : "border-t border-line"}`}
     >
-      <header className="flex justify-between text-sm md:text-lg">
-        <span>{profile.kicker}</span>
-        <span>{profile.date}</span>
-      </header>
-      <div className="flex flex-1 flex-col py-10 md:py-14">{children}</div>
-      {page ? (
-        <footer className="text-right text-sm tabular-nums">
-          {String(page).padStart(2, "0")}
-        </footer>
-      ) : null}
+      <div className="mx-auto flex w-full max-w-[1640px] flex-1 flex-col">
+        <header className="flex items-center justify-between gap-4 text-xs font-medium tracking-tight text-muted sm:text-sm md:text-base">
+          <span>{profile.kicker}</span>
+          <div className="flex items-center gap-3 sm:gap-4">
+            <span>{profile.date}</span>
+            {showHeaderToggle ? <ThemeToggle /> : null}
+          </div>
+        </header>
+
+        <div className="flex flex-1 flex-col py-8 sm:py-10 md:py-14">
+          {children}
+        </div>
+
+        {page ? (
+          <footer className="flex items-center justify-between pt-4 text-xs tabular-nums text-subtle sm:text-sm">
+            <span className="hidden sm:inline">{profile.name}</span>
+            <span className="ml-auto font-medium text-muted">
+              {String(page).padStart(2, "0")}
+              <span className="text-subtle"> / 13</span>
+            </span>
+          </footer>
+        ) : null}
+      </div>
     </section>
   );
 }

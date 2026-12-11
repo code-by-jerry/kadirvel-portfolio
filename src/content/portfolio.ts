@@ -1,16 +1,34 @@
 /**
- * All site text and work lives here.
+ * All site text, Google Drive folder configuration, and work categories live here.
  *
- * To replace a placeholder, put the file in /public and add its path:
- *   { title: "Poster 01", src: "/work/social/poster-01.jpg" }
- * Reels / videos: add `video: "/work/reels/reel-01.mp4"` (src = thumbnail),
- * or `href: "https://www.instagram.com/reel/..."` to open it in a new tab.
+ * Assets are automatically synced from the public Google Drive folder (`driveConfig.rootFolderId`),
+ * with support for local `/public` overrides if ever needed.
  */
 
-export type WorkItem = {
+export type CarouselSlide = {
+  id: string;
   title: string;
+  src: string;
+  fullSrc: string;
+  driveUrl: string;
+};
+
+export type WorkItem = {
+  id: string;
+  title: string;
+  group?: string;
+  kind?: "image" | "video" | "carousel";
   src?: string;
+  fullSrc?: string;
+  /** Embeddable Google Drive player URL (`https://drive.google.com/file/d/<ID>/preview`) */
+  videoPreviewUrl?: string;
+  /** Optional direct `.mp4` path if hosted in `/public` */
   video?: string;
+  /** Slides when `kind === "carousel"` */
+  slides?: CarouselSlide[];
+  /** Direct link to view the asset or folder in Google Drive */
+  driveUrl?: string;
+  /** Optional external link */
   href?: string;
 };
 
@@ -22,8 +40,26 @@ export type WorkCategory = {
   /** CSS aspect-ratio of every tile in this gallery */
   ratio: string;
   columns: 3 | 4;
+  /** Initial number of items shown before expanding */
+  initialLimit: number;
+  /** Direct link to this category's Google Drive folder */
+  driveFolderUrl?: string;
   items: WorkItem[];
 };
+
+export const driveConfig = {
+  rootFolderId: "1BEE-x5SMcM17RK1CM1T1z2xSYV5KTzYU",
+  rootUrl:
+    "https://drive.google.com/drive/folders/1BEE-x5SMcM17RK1CM1T1z2xSYV5KTzYU?usp=sharing",
+  subfolders: {
+    adStatics: "1YASYf7HY5RkbFAMqa42dM31fiNgOSQ9l",
+    adVideos: "1phjBNk0BTrMc12lmEwBfJYkQvAaiKXxq",
+    designs: "1auEP10sUOLP7s5nWZCti6rXmzyUHRqGg",
+    banners: "1woH3KEE_ZCUBos1tQ-NX9QgBctcxYdyq",
+    sm: "1g-f3RMYA6IkD-B-AfOMRqClntQujSI8P",
+    smVideos: "1VL2SO0if7-2rsAJbzEW2t_x_tz3apd4a",
+  },
+} as const;
 
 export const profile = {
   name: "Kadirvel",
@@ -33,17 +69,17 @@ export const profile = {
   email: "kadirvel4860@gmail.com",
   phone: "+91 8523918046",
   location: "Tiruppur, India",
-  /** e.g. "/photo.jpg" */
-  photo: "",
-  /** Photo or best piece shown beside the contact details */
+  photo: "/photo.jpg",
+  /** Optional local override for the closing contact visual; defaults to featured Drive work */
   contactImage: "",
 };
 
-/** Add the URLs when ready; empty ones show as plain text. */
+/** Add social profile URLs when ready; Drive link is active right away. */
 export const socials = [
   { label: "Behance", href: "" },
   { label: "Instagram", href: "" },
   { label: "LinkedIn", href: "" },
+  { label: "Google Drive", href: driveConfig.rootUrl },
 ];
 
 export const about = {
@@ -69,6 +105,8 @@ export const services = {
 export const tools = {
   design: ["Photoshop", "Illustrator", "Premiere Pro", "Canva", "Adobe Express"],
   ai: ["Higgsfield", "HeyGen", "ElevenLabs"],
+  summary:
+    "I use them across design, editing and creative exploration, from a first concept to the final export.",
 };
 
 export const experience = [
@@ -92,8 +130,11 @@ export const impact = {
   ],
 };
 
-const placeholders = (...titles: string[]): WorkItem[] =>
-  titles.map((title) => ({ title }));
+const placeholders = (prefix: string, ...titles: string[]): WorkItem[] =>
+  titles.map((title, index) => ({
+    id: `${prefix}-${index + 1}`,
+    title,
+  }));
 
 export const work: WorkCategory[] = [
   {
@@ -103,16 +144,20 @@ export const work: WorkCategory[] = [
     description: "Fashion posters, collection launches, offers and festive creatives.",
     ratio: "4 / 5",
     columns: 4,
-    items: placeholders("Poster 01", "Poster 02", "Poster 03", "Poster 04"),
+    initialLimit: 8,
+    driveFolderUrl: `https://drive.google.com/drive/folders/${driveConfig.subfolders.sm}?usp=sharing`,
+    items: placeholders("sm", "Poster 01", "Poster 02", "Poster 03", "Poster 04"),
   },
   {
     id: "ad-creatives",
     title: ["Ad", "Creatives."],
     label: "Ad Creatives.",
     description: "Sales-driven ad layouts built to stop the scroll and push the product.",
-    ratio: "1 / 1",
+    ratio: "4 / 5",
     columns: 3,
-    items: placeholders("Ad creative 01", "Ad creative 02", "Ad creative 03"),
+    initialLimit: 6,
+    driveFolderUrl: `https://drive.google.com/drive/folders/${driveConfig.subfolders.adStatics}?usp=sharing`,
+    items: placeholders("ad", "Ad creative 01", "Ad creative 02", "Ad creative 03"),
   },
   {
     id: "website-banners",
@@ -121,7 +166,9 @@ export const work: WorkCategory[] = [
     description: "Web layouts and homepage banners for fashion and apparel brands.",
     ratio: "16 / 10",
     columns: 3,
-    items: placeholders("Website design", "Banner 01", "Banner 02"),
+    initialLimit: 6,
+    driveFolderUrl: `https://drive.google.com/drive/folders/${driveConfig.subfolders.banners}?usp=sharing`,
+    items: placeholders("web", "Website design", "Banner 01", "Banner 02"),
   },
   {
     id: "ai-visuals",
@@ -131,7 +178,9 @@ export const work: WorkCategory[] = [
       "AI-generated model shoots, product visuals and videos with Higgsfield, HeyGen and ElevenLabs.",
     ratio: "4 / 5",
     columns: 3,
-    items: placeholders("AI image 01", "AI image 02", "AI video / still"),
+    initialLimit: 6,
+    driveFolderUrl: driveConfig.rootUrl,
+    items: placeholders("ai", "AI image 01", "AI image 02", "AI video / still"),
   },
   {
     id: "reels",
@@ -140,6 +189,8 @@ export const work: WorkCategory[] = [
     description: "Short-form fashion reels: cuts, transitions and rhythm made for Instagram.",
     ratio: "9 / 16",
     columns: 4,
-    items: placeholders("Reel 01", "Reel 02", "Reel 03", "Reel 04"),
+    initialLimit: 8,
+    driveFolderUrl: `https://drive.google.com/drive/folders/${driveConfig.subfolders.smVideos}?usp=sharing`,
+    items: placeholders("reel", "Reel 01", "Reel 02", "Reel 03", "Reel 04"),
   },
 ];

@@ -1,23 +1,32 @@
 # Kadirvel — Portfolio
 
-Next.js (App Router), TypeScript and Tailwind CSS.
+Creative designer & video editor portfolio built with **Next.js 16 (App Router + Cache Components)**, **TypeScript**, and **Tailwind CSS v4**.
 
-```
+## Quick Start
+
+```bash
+npm install
 npm run dev     # local preview at http://localhost:3000
-npm run build   # production build
+npm run build   # production build check
 ```
 
-## Adding your work
+## Features
 
-All text, links and work items are in `src/content/portfolio.ts`.
+- **Editorial 13-Slide Layout:** Responsive Swiss-style presentation layout tailored for mobile, tablet, and desktop.
+- **Light & Dark Theme Toggle:** Light theme by default with zero-flash theme persistence.
+- **Live Google Drive Asset Sync:** Automatically fetches posters, carousels, banners, AI visuals, and playable Reels from the shared Google Drive folder configured in `src/content/portfolio.ts` (`driveConfig.rootFolderId`), cached via Next.js Cache Components (`"use cache"`).
+- **Interactive Lightbox:** Supports full-resolution images, multi-slide carousels, inline Google Drive video streaming, and direct **Open in Drive** links.
 
-| Files | Folder |
-|---|---|
-| Social media posters (4:5) | `public/work/social/` |
-| Ad creatives (1:1) | `public/work/ads/` |
-| Website screenshots and banners (16:10) | `public/work/web/` |
-| AI images and videos (4:5) | `public/work/ai/` |
-| Reels and thumbnails (9:16) | `public/work/reels/` |
-| Your photo | `public/photo.jpg`, then set `profile.photo` |
+## Customizing Content
 
-Tiles crop to the ratio shown; the enlarged view shows the whole image.
+All text, contact info, social links, and Google Drive folder IDs live in [`src/content/portfolio.ts`](src/content/portfolio.ts):
+
+- **Profile Photo:** Replace `public/photo.jpg` (or update `profile.photo`).
+- **Google Drive Folder:** Update `driveConfig.rootFolderId` and `driveConfig.rootUrl` (ensure the folder is shared as *Anyone with the link → Viewer*).
+- **Social Links:** Fill in `Behance`, `Instagram`, and `LinkedIn` URLs in `socials`.
+
+## Deploying on Vercel
+
+1. Import `code-by-jerry/kadirvel-portfolio` in [Vercel](https://vercel.com/new).
+2. Keep the default Next.js framework preset (`npm run build`). No special environment variables are required for public Google Drive folder syncing.
+3. Click **Deploy**.

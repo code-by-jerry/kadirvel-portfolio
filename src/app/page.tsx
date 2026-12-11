@@ -1,11 +1,19 @@
 import { Contact } from "@/components/Contact";
 import { About, Hero } from "@/components/Intro";
 import { Nav } from "@/components/Nav";
-import { Contents, Experience, Impact, Services, Tools } from "@/components/Profile";
+import {
+  Contents,
+  Experience,
+  Impact,
+  Services,
+  Tools,
+} from "@/components/Profile";
 import { Work } from "@/components/Work";
-import { work } from "@/content/portfolio";
+import { getPortfolioWork } from "@/lib/drive";
 
-export default function Home() {
+export default async function Home() {
+  const { categories, featuredVisual } = await getPortfolioWork();
+
   return (
     <>
       <main>
@@ -15,11 +23,11 @@ export default function Home() {
         <Tools />
         <Experience />
         <Impact />
-        <Contents />
-        {work.map((category, i) => (
+        <Contents categories={categories} />
+        {categories.map((category, i) => (
           <Work key={category.id} category={category} page={8 + i} />
         ))}
-        <Contact />
+        <Contact featuredVisual={featuredVisual} />
       </main>
       <Nav />
     </>
