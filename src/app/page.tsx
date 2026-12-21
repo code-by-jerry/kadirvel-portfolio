@@ -1,19 +1,20 @@
-import { Contact } from "@/components/Contact";
-import { About, Hero } from "@/components/Intro";
-import { Nav } from "@/components/Nav";
+import "./figma.css";
+import { AiDivider } from "@/components/portfolio/AiDivider";
+import { Contact } from "@/components/portfolio/Contact";
+import { Divider } from "@/components/portfolio/Divider";
+import { Gallery } from "@/components/portfolio/Gallery";
+import { Hero } from "@/components/portfolio/Hero";
+import { Nav } from "@/components/portfolio/Nav";
 import {
+  About,
   Contents,
   Experience,
-  Impact,
   Services,
   Tools,
-} from "@/components/Profile";
-import { Work } from "@/components/Work";
-import { getPortfolioWork } from "@/lib/drive";
+} from "@/components/portfolio/Profile";
+import { aiSection, categories } from "@/content/site";
 
-export default async function Home() {
-  const { categories, featuredVisual } = await getPortfolioWork();
-
+export default function Home() {
   return (
     <>
       <main>
@@ -22,12 +23,25 @@ export default async function Home() {
         <Services />
         <Tools />
         <Experience />
-        <Impact />
-        <Contents categories={categories} />
-        {categories.map((category, i) => (
-          <Work key={category.id} category={category} page={8 + i} />
+        <Contents />
+        {categories.map((category) => (
+          <div key={category.id} className="contents">
+            <Divider
+              id={category.id}
+              title={category.title}
+              size={category.id === "web" ? 100 : 160}
+              fan={category.fan}
+            />
+            {category.galleries.map((gallery) => (
+              <Gallery key={gallery.title} data={gallery} id={gallery.id} />
+            ))}
+          </div>
         ))}
-        <Contact featuredVisual={featuredVisual} />
+        <AiDivider />
+        <Gallery
+          data={{ kind: "grid", columns: 3, title: "", items: aiSection.videos }}
+        />
+        <Contact />
       </main>
       <Nav />
     </>

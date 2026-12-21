@@ -30,3 +30,14 @@ All text, contact info, social links, and Google Drive folder IDs live in [`src/
 1. Import `code-by-jerry/kadirvel-portfolio` in [Vercel](https://vercel.com/new).
 2. Keep the default Next.js framework preset (`npm run build`). No special environment variables are required for public Google Drive folder syncing.
 3. Click **Deploy**.
+
+## Figma build (work in progress, uncommitted)
+
+The page in `src/app/page.tsx` now follows the Figma file "Kadir's Portfolio" and uses local, optimised copies of the final Drive assets instead of live Drive sync:
+
+- Text and structure: `src/content/site.ts`
+- Images and videos: `public/work/**` (listed in `src/content/assets.ts`)
+- Components: `src/components/portfolio/`
+- Figma-sized type and spacing: `src/app/figma.css` (`--u` is one design pixel of the 1440px frames)
+
+The earlier Drive-sync files (`src/lib/drive*.ts`, `src/content/portfolio.ts`, the old components) are still in the repo but no longer used by the page.
