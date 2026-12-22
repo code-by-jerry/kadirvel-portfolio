@@ -41,6 +41,8 @@ export function Gallery({ data, id }: { data: GalleryData; id?: string }) {
 
   function button(item: Tile, i: number, shape?: string, fit: "cover" | "top" = "cover") {
     const same = !shape && item.w / item.h === base.w / base.h;
+    // Full-width images must request a full-width file, or they look blurry.
+    const full = data.kind === "stack" || (shape !== undefined && item.w > item.h);
     return (
       <button
         type="button"
@@ -53,7 +55,8 @@ export function Gallery({ data, id }: { data: GalleryData; id?: string }) {
           src={item.src}
           alt={item.alt}
           fill
-          sizes="(min-width: 1024px) 30vw, 90vw"
+          quality={90}
+          sizes={full ? "100vw" : "(min-width: 1024px) 33vw, (min-width: 640px) 50vw, 100vw"}
           className={`transition-transform duration-500 group-hover:scale-[1.03] ${
             fit === "top" ? "object-cover object-top" : same || shape ? "object-cover" : "object-contain bg-black"
           }`}
@@ -87,12 +90,13 @@ export function Gallery({ data, id }: { data: GalleryData; id?: string }) {
     );
   } else if (data.kind === "sites") {
     body = (
-      <ul className="grid gap-6 sm:grid-cols-3 lg:gap-[calc(var(--u)*45)]">
+      // Widths and heights follow the design: the middle site is larger and raised.
+      <ul className="grid items-end gap-6 sm:grid-cols-[420fr_479fr_420fr] lg:gap-[calc(var(--u)*22)]">
         {items.map((item, i) => (
           <li key={item.src}>
             <div
-              className="fg-scroll relative w-full overflow-y-auto bg-neutral-100"
-              style={{ aspectRatio: "420 / 747" }}
+              className="fg-scroll relative w-full overflow-y-auto bg-neutral-100 shadow-xl"
+              style={{ aspectRatio: i === 1 ? "479 / 808" : "420 / 711" }}
               role="group"
               aria-label={`${item.alt} (scrolls)`}
               tabIndex={0}
@@ -102,7 +106,8 @@ export function Gallery({ data, id }: { data: GalleryData; id?: string }) {
                 alt={item.alt}
                 width={item.w}
                 height={item.h}
-                sizes="(min-width: 1024px) 30vw, 90vw"
+                quality={90}
+                sizes="(min-width: 640px) 33vw, 100vw"
                 className="block h-auto w-full"
               />
             </div>
@@ -120,9 +125,17 @@ export function Gallery({ data, id }: { data: GalleryData; id?: string }) {
   } else {
     body = (
       <ul className={`grid gap-4 lg:gap-[calc(var(--u)*45)] ${cols[data.columns]}`}>
-        {items.map((item, i) => (
-          <li key={item.src}>{button(item, i)}</li>
-        ))}
+        {items.map((item, i) => {
+          const wide = data.wideLandscape && item.w > item.h;
+          return (
+            <li
+              key={item.src}
+              className={wide ? "order-last col-span-full overflow-hidden rounded-xl" : ""}
+            >
+              {button(item, i, wide ? `${item.w} / ${item.h}` : undefined)}
+            </li>
+          );
+        })}
       </ul>
     );
   }
@@ -169,11 +182,12 @@ export function Gallery({ data, id }: { data: GalleryData; id?: string }) {
                   alt={active.alt}
                   width={active.w}
                   height={active.h}
+                  quality={90}
                   sizes="92vw"
                   className="mx-auto block h-auto w-full max-w-3xl"
                 />
               ) : (
-                <Image src={active.src} alt={active.alt} fill sizes="92vw" className="object-contain" />
+                <Image src={active.src} alt={active.alt} fill quality={90} sizes="100vw" className="object-contain" />
               )}
             </div>
             <figcaption className="flex items-center gap-6 text-sm">

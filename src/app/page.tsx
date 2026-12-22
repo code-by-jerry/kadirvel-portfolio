@@ -39,7 +39,7 @@ export default function Home() {
         ))}
         <AiDivider />
         <Gallery
-          data={{ kind: "grid", columns: 3, title: "", items: aiSection.videos }}
+          data={{ kind: "grid", columns: 3, wideLandscape: true, title: "", items: aiSection.videos }}
         />
         <Contact />
       </main>

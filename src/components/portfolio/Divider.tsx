@@ -55,6 +55,7 @@ export function Divider({
             src={item.src}
             alt={item.alt}
             fill
+            quality={90}
             sizes="(min-width: 1024px) 25vw, 40vw"
             className="object-cover"
           />

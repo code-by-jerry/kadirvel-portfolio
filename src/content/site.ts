@@ -95,7 +95,8 @@ function folder(name: string, order?: string[]): Tile[] {
 }
 
 export type GalleryKind =
-  | { kind: "grid"; columns: 3 | 4 }
+  // wideLandscape: landscape items take a full-width row under the others
+  | { kind: "grid"; columns: 3 | 4; wideLandscape?: boolean }
   | { kind: "stack" } // one large image per row (desktop banners)
   | { kind: "sites" } // tall website screenshots in a scrolling frame
   | { kind: "sizes" }; // 2 squares stacked + 2 stories
@@ -161,7 +162,8 @@ export const categories: Category[] = [
       {
         id: "reels",
         kind: "grid",
-        columns: 4,
+        columns: 3,
+        wideLandscape: true,
         title: "3. Product Reels",
         items: folder("social/product-reels"),
       },
@@ -249,7 +251,11 @@ export const categories: Category[] = [
       {
         kind: "sites",
         title: "3. Website Designs",
-        items: folder("web/sites", ["thedarte-websit", "label-pvr-website", "weblanks-website"]),
+        // Same order as the design. Fregor comes from Figma (it is not in the Drive folder).
+        items: [
+          { src: "/work/web/sites/fregor-website.jpg", alt: "Fregor website", w: 735, h: 4096 },
+          ...folder("web/sites", ["thedarte-websit", "label-pvr-website"]),
+        ],
       },
     ],
   },
