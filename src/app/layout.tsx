@@ -33,7 +33,11 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
       <head>
         <script dangerouslySetInnerHTML={{ __html: themeInitScript }} />
       </head>
-      <body className="font-sans selection:bg-accent-bg selection:text-accent-ink">
+      {/* Browser extensions (e.g. ColorZilla) add attributes to <body> before React loads */}
+      <body
+        className="font-sans selection:bg-accent-bg selection:text-accent-ink"
+        suppressHydrationWarning
+      >
         {children}
       </body>
     </html>
