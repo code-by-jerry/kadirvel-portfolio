@@ -7,7 +7,7 @@ export function Hero() {
   return (
     <section
       id="top"
-      className="relative flex flex-col bg-white px-5 pt-6 pb-6 text-black sm:min-h-svh sm:pb-20 lg:block lg:h-[calc(var(--u)*1024)] lg:min-h-0 lg:p-0"
+      className="relative flex flex-col bg-white px-5 pt-6 pb-6 text-black sm:min-h-svh sm:pb-20 lg:block lg:h-(--page-h) lg:min-h-0 lg:p-0"
     >
       <header
         className={`fg-head flex justify-between ${ABS}`}

@@ -95,8 +95,8 @@ export function Gallery({ data, id }: { data: GalleryData; id?: string }) {
     }));
     const slide = data.kind === "sites" || cards.every(({ i }) => items[i].video);
     const previous = groups[groups.length - 1];
-    // images merge into one grid; rows of videos and websites stay sliders
-    if (!full && !slide && previous && !previous.full && !previous.slide) previous.cards.push(...cards);
+    // rows of the same kind merge: one image grid, or one slider
+    if (!full && previous && !previous.full && previous.slide === slide) previous.cards.push(...cards);
     else groups.push({ full, slide, cards });
   });
 
@@ -123,11 +123,43 @@ export function Gallery({ data, id }: { data: GalleryData; id?: string }) {
     ),
   );
 
-  const desktop = pages.map((page, p) => (
+  // UI update, not in Figma yet: Figma gives each desktop banner its own page,
+  // which left large gaps, so they are stacked here as one column.
+  const column = (
     <div
-      key={p}
-      className="relative mx-auto h-[calc(var(--u)*1024)] w-[calc(var(--u)*1440)] overflow-hidden"
+      className="mx-auto flex w-[calc(var(--u)*1440)] flex-col"
+      style={{ gap: u(24), paddingBlock: u(80), paddingInline: u(65) }}
     >
+      {data.title ? <h3 className="fg-section" style={{ marginBottom: u(24) }}>{data.title}</h3> : null}
+      {order.map((i, n) => {
+        const item = items[i];
+        const [, , w, h] = pages[Math.min(n, pages.length - 1)]?.slots[0] ?? [0, 0, item.w, item.h];
+        return (
+          <button
+            key={item.src}
+            type="button"
+            onClick={() => open(i)}
+            aria-label={`View ${item.alt}`}
+            className="group relative block w-full cursor-pointer overflow-hidden"
+            style={{ aspectRatio: `${w} / ${h}` }}
+          >
+            <Image
+              src={item.src}
+              alt={item.alt}
+              fill
+              quality={90}
+              sizes="(min-width: 1440px) 1310px, 92vw"
+              className="object-cover transition-transform duration-500 group-hover:scale-[1.02]"
+            />
+          </button>
+        );
+      })}
+    </div>
+  );
+
+  const desktop = pages.map((page, p) => (
+    <div key={p} className="flex h-(--page-h) flex-col justify-center">
+    <div className="relative mx-auto h-[calc(var(--u)*1024)] w-[calc(var(--u)*1440)] shrink-0 overflow-hidden">
       {data.title && page.titleY !== undefined ? (
         <h3 className="fg-section absolute" style={{ left: u(60), top: u(page.titleY) }}>
           {data.title}
@@ -196,13 +228,14 @@ export function Gallery({ data, id }: { data: GalleryData; id?: string }) {
         );
       })}
     </div>
+    </div>
   ));
 
   return (
     <section id={id} className="bg-white px-5 py-12 text-black lg:p-0">
       {data.title ? <h3 className="fg-section lg:hidden">{data.title}</h3> : null}
-      <Reveal className={`flex flex-col gap-3 lg:hidden ${data.title ? "mt-6" : ""}`}>{phone}</Reveal>
-      <div className="hidden lg:block">{desktop}</div>
+      <Reveal className={`flex flex-col gap-4 lg:hidden ${data.title ? "mt-6" : ""}`}>{phone}</Reveal>
+      <div className="hidden lg:block">{data.kind === "stack" ? column : desktop}</div>
 
       <dialog
         ref={dialog}
