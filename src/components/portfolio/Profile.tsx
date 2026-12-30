@@ -12,7 +12,7 @@ import { ABS, at, u } from "@/lib/u";
 import { Reveal } from "./Reveal";
 
 const page =
-  "relative bg-white px-5 py-16 text-black lg:h-[calc(var(--u)*1024)] lg:p-0";
+  "relative bg-white px-5 py-16 text-black lg:h-(--page-h) lg:p-0";
 
 export function About() {
   return (
@@ -96,7 +96,9 @@ export function Tools() {
         I’m fluent in.
       </h2>
       <p className={`fg-body mt-5 max-w-3xl lg:mt-0 ${ABS}`} style={at(75, 510, 780)}>
-        {tools}
+        {tools
+          .split("**")
+          .map((part, i) => (i % 2 ? <strong key={part}>{part}</strong> : part))}
       </p>
     </section>
   );

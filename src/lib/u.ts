@@ -18,4 +18,4 @@ export const at = (x: number, y: number, w?: number, h?: number) =>
 
 // The max() term centres the 1440px frame inside wider sections.
 export const ABS =
-  "lg:absolute lg:left-[calc(var(--x)_+_max(0px,50%_-_var(--u)_*_720))] lg:top-(--y) lg:w-(--w) lg:h-(--h)";
+  "lg:absolute lg:left-[calc(var(--x)_+_max(0px,50%_-_var(--u)_*_720))] lg:top-[calc(var(--y)_+_var(--pad-y,0px))] lg:w-(--w) lg:h-(--h)";

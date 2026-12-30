@@ -7,7 +7,7 @@ export function AiDivider() {
   return (
     <section
       id={aiSection.id}
-      className="relative w-full overflow-hidden bg-black text-white sm:h-[calc(var(--u)*1024)]"
+      className="relative w-full overflow-hidden bg-black text-white sm:h-[calc(var(--u)*1024)] lg:flex lg:h-(--page-h) lg:flex-col lg:justify-center"
     >
       {/* Phones: logos float around the title, as on desktop */}
       <div className="relative mx-auto aspect-390/600 w-full max-w-lg sm:hidden">
@@ -32,7 +32,7 @@ export function AiDivider() {
         })}
       </div>
 
-      <div className="relative mx-auto hidden h-full w-[calc(var(--u)*1440)] sm:block">
+      <div className="relative mx-auto hidden h-full w-[calc(var(--u)*1440)] sm:block lg:h-[calc(var(--u)*1024)] lg:shrink-0">
       <h2
         className="absolute text-center font-bold"
         style={{

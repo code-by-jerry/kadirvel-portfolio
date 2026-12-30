@@ -42,8 +42,9 @@ export const services = {
   ],
 };
 
+/** Text between ** is bold, as in Figma. */
 export const tools =
-  "Photoshop, Illustrator, Premiere Pro, Canva, Adobe Express and AI tools like Higgsfield, HeyGen, ElevenLabs. I use them across design, editing and creative exploration, from a first concept to the final export.";
+  "**Photoshop, Illustrator, Premiere Pro, Canva, Adobe Express** and AI tools like **Higgsfield, HeyGen, ElevenLabs**. I use them across design, editing and creative exploration, from a first concept to the final export.";
 
 export const experience = {
   period: "2024 - Present",

@@ -95,7 +95,16 @@
   }
 }
 
+/*
+ * Desktop: every page fills one screen, with its Figma frame centred and scaled
+ * to fit. The 0.65px floor keeps text readable in very short windows.
+ */
 @media (min-width: 1024px) {
+  :root {
+    --u: min(calc(100vw / 1440), max(calc(100svh / 1024), 0.65px), 1px);
+    --page-h: max(100svh, calc(var(--u) * 1024));
+    --pad-y: max(0px, calc(50svh - var(--u) * 512));
+  }
   .fg-hero {
     font-size: calc(var(--u) * 320);
   }

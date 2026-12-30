@@ -64,7 +64,7 @@ export function Divider({
   return (
     <section
       id={id}
-      className="relative w-full overflow-hidden bg-black text-white sm:h-[calc(var(--u)*1024)]"
+      className="relative w-full overflow-hidden bg-black text-white sm:h-[calc(var(--u)*1024)] lg:flex lg:h-(--page-h) lg:flex-col lg:justify-center"
     >
       {/* Phones: the same page recomposed for a tall screen */}
       <div className="mx-auto max-w-lg pt-16 pb-14 sm:hidden">
@@ -81,7 +81,7 @@ export function Divider({
         <Fan fan={fan} />
       </div>
 
-      <div className="relative mx-auto hidden h-full w-[calc(var(--u)*1440)] sm:block">
+      <div className="relative mx-auto hidden h-full w-[calc(var(--u)*1440)] sm:block lg:h-[calc(var(--u)*1024)] lg:shrink-0">
       <h2
         className="fg-divider absolute"
         style={{ left: u(60), top: u(145), fontSize: u(size) }}

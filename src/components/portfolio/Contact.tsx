@@ -8,7 +8,7 @@ export function Contact() {
   return (
     <section
       id="contact"
-      className="relative bg-black px-5 pt-12 pb-24 text-white lg:h-[calc(var(--u)*1024)] lg:p-0"
+      className="relative bg-black px-5 pt-12 pb-24 text-white lg:h-(--page-h) lg:p-0"
     >
       <h2 className={`fg-name ${ABS} lg:whitespace-nowrap`} style={at(86, 105)}>
         {contact.heading[0]}
