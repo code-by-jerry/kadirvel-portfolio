@@ -47,7 +47,9 @@
   --color-line-strong: var(--line-strong);
   --color-accent-bg: var(--accent-bg);
   --color-accent-ink: var(--accent-ink);
-  --font-sans: var(--font-inter-tight), Helvetica, Arial, sans-serif;
+  /* One family for headings and body. Helvetica is not hosted here: devices
+     without it (most Windows and Android) use the matching Arial or equivalent. */
+  --font-sans: "Helvetica Neue", Helvetica, Arial, sans-serif;
 }
 
 html {

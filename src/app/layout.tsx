@@ -1,14 +1,6 @@
 import type { Metadata } from "next";
-import localFont from "next/font/local";
 import { profile } from "@/content/portfolio";
 import "./globals.css";
-
-const interTight = localFont({
-  src: "./fonts/InterTight-Variable.woff2",
-  variable: "--font-inter-tight",
-  weight: "100 900",
-  display: "swap",
-});
 
 const title = `${profile.name} — Portfolio`;
 const description = `${profile.roles.join(" / ")} based in ${profile.location}.`;
@@ -27,7 +19,7 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
       lang="en"
       data-theme="light"
       suppressHydrationWarning
-      className={`${interTight.variable} antialiased`}
+      className="antialiased"
       data-scroll-behavior="smooth"
     >
       <head>

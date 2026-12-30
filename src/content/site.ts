@@ -57,7 +57,6 @@ export const contents = [
   { label: "Ad creatives.", href: "#ads" },
   { label: "Website & Banners.", href: "#web" },
   { label: "AI Images & Videos.", href: "#ai" },
-  { label: "Reels.", href: "#reels" },
 ];
 
 /* ---------- Work ---------- */
@@ -171,7 +170,11 @@ export const categories: Category[] = [
         kind: "grid",
         columns: 3,
         title: "4. Talking Head Reels",
-        items: folder("social/talking-head"),
+        items: folder("social/talking-head", [
+          "reviash-confession-video-02",
+          "fable-5-returns-instagram-01",
+          "vihaag-homegrown-fashion-brand",
+        ]),
       },
     ],
   },
@@ -211,7 +214,11 @@ export const categories: Category[] = [
         kind: "grid",
         columns: 3,
         title: "4. Founder’s driven ads content",
-        items: folder("ads/founder"),
+        items: folder("ads/founder", [
+          "tilde-voiceover-ad-video",
+          "a6-s3",
+          "vihaag-founder-objection-response-video",
+        ]),
       },
     ],
   },
@@ -246,7 +253,7 @@ export const categories: Category[] = [
         kind: "grid",
         columns: 4,
         title: "2. Mobile Banners",
-        items: folder("web/mobile", ["peplum-top", "basic-essentials", "street-wear", "04"]),
+        items: folder("web/mobile", ["peplum-top", "basic-essentials", "04", "street-wear"]),
       },
       {
         kind: "sites",
@@ -265,10 +272,10 @@ export const aiSection = {
   id: "ai",
   title: ["AI - Video", "Creatives"],
   logos: [
-    { src: asset("ai/logos", "higgsfield-logo-png").f, alt: "Higgsfield", x: 647, y: 196, size: 146, rotate: 14 },
-    { src: asset("ai/logos", "heygen-logo").f, alt: "HeyGen", x: 124, y: 430, size: 158, rotate: -14 },
-    { src: asset("ai/logos", "elevenlabs-logo").f, alt: "ElevenLabs", x: 1202, y: 449, size: 152, rotate: 14 },
-    { src: asset("ai/logos", "claude-logo-png").f, alt: "Claude", x: 642, y: 783, size: 155, rotate: -14 },
+    { src: asset("ai/logos", "higgsfield-logo-png").f, alt: "Higgsfield", x: 661.5, y: 176.5, size: 117, rotate: -16.9 },
+    { src: asset("ai/logos", "heygen-logo").f, alt: "HeyGen", x: 124, y: 430, size: 158, rotate: 0 },
+    { src: asset("ai/logos", "elevenlabs-logo").f, alt: "ElevenLabs", x: 1176.5, y: 466.5, size: 117, rotate: 21.76 },
+    { src: asset("ai/logos", "claude-logo-png").f, alt: "Claude", x: 661, y: 754, size: 117, rotate: -24 },
   ],
   videos: folder("ai/videos"),
 };

@@ -16,18 +16,19 @@ const page =
 
 export function About() {
   return (
-    <section id="about" className={page}>
+    <section id="about" className={`${page} max-sm:pt-0`}>
       <Reveal className="lg:contents">
         <div
-          className={`relative mb-10 aspect-video w-full lg:order-none lg:mb-0 ${ABS}`}
+          className={`relative mb-6 aspect-4/5 w-full sm:aspect-video lg:order-none lg:mb-0 ${ABS}`}
           style={at(222, 207, 1162, 654)}
         >
           <Image
             src={aboutImage.f}
             alt={`Portrait of ${profile.name}`}
             fill
-            sizes="(min-width: 1024px) 80vw, 100vw"
-            className="object-contain"
+            quality={90}
+            sizes="(min-width: 1024px) 80vw, (min-width: 640px) 100vw, 220vw"
+            className="object-cover object-[80%_center] max-sm:object-[95%_bottom] lg:object-contain lg:object-center"
           />
         </div>
         <h2
@@ -42,10 +43,10 @@ export function About() {
         >
           I’m {profile.name}
         </p>
-        <p className={`fg-body mt-8 max-w-xl lg:mt-0 ${ABS}`} style={at(104, 558, 480)}>
+        <p className={`fg-body mt-5 max-w-xl lg:mt-0 ${ABS}`} style={at(104, 558, 480)}>
           {about.lead}
         </p>
-        <p className={`fg-body mt-6 max-w-xl lg:mt-0 ${ABS}`} style={at(104, 669, 590)}>
+        <p className={`fg-body mt-4 max-w-xl lg:mt-0 ${ABS}`} style={at(104, 669, 590)}>
           {about.body}
         </p>
       </Reveal>
@@ -64,10 +65,10 @@ export function Services() {
         <br />
         (and love doing)
       </h2>
-      <p className={`fg-body mt-8 max-w-2xl lg:mt-0 ${ABS}`} style={at(75, 522, 630)}>
+      <p className={`fg-body mt-5 max-w-2xl lg:mt-0 ${ABS}`} style={at(75, 522, 630)}>
         {services.intro}
       </p>
-      <ul className="fg-label mt-12 grid grid-cols-2 gap-x-6 gap-y-6 sm:grid-cols-4 lg:mt-0 lg:contents">
+      <ul className="fg-label mt-8 grid grid-cols-2 gap-x-6 gap-y-4 sm:grid-cols-4 lg:mt-0 lg:contents">
         {services.list.map((name, i) => {
           const row = i < 4 ? 0 : 1;
           const x = (row ? rowTwo : rowOne)[i % 4];
@@ -94,7 +95,7 @@ export function Tools() {
         <br />
         I’m fluent in.
       </h2>
-      <p className={`fg-body mt-8 max-w-3xl lg:mt-0 ${ABS}`} style={at(75, 510, 780)}>
+      <p className={`fg-body mt-5 max-w-3xl lg:mt-0 ${ABS}`} style={at(75, 510, 780)}>
         {tools}
       </p>
     </section>
@@ -109,7 +110,7 @@ export function Experience() {
         <br />
         I’ve worked.
       </h2>
-      <div className="mt-10 lg:mt-0 lg:contents">
+      <div className="mt-6 lg:mt-0 lg:contents">
         <p
           className={`fg-s25 fg-muted font-medium tracking-[0.03em] ${ABS}`}
           style={at(71, 534)}
@@ -145,7 +146,7 @@ export function Contents() {
         find inside?
       </h2>
       <ol
-        className={`mt-12 lg:mt-0 ${ABS}`}
+        className={`mt-8 lg:mt-0 ${ABS}`}
         style={at(902, 516, 407)}
       >
         {contents.map((item, i) => (

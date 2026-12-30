@@ -7,11 +7,34 @@ export function AiDivider() {
   return (
     <section
       id={aiSection.id}
-      className="relative w-full overflow-hidden bg-black text-white"
-      style={{ height: u(1024) }}
+      className="relative w-full overflow-hidden bg-black text-white sm:h-[calc(var(--u)*1024)]"
     >
+      {/* Phones: logos float around the title, as on desktop */}
+      <div className="relative mx-auto aspect-390/600 w-full max-w-lg sm:hidden">
+        <h2 className="absolute inset-x-0 top-1/2 -translate-y-1/2 text-center text-[18vw] leading-[0.95] font-bold tracking-[-0.05em]">
+          {aiSection.title.map((line) => (
+            <span key={line} className="block">
+              {line}
+            </span>
+          ))}
+        </h2>
+        {aiSection.logos.map((logo, i) => {
+          const [x, y] = [[58, 15], [18, 27], [82, 73], [44, 85]][i];
+          return (
+            <div
+              key={logo.alt}
+              className="absolute aspect-square w-[21%] -translate-x-1/2 -translate-y-1/2 overflow-hidden rounded-[22%]"
+              style={{ left: `${x}%`, top: `${y}%`, rotate: `${logo.rotate}deg` }}
+            >
+              <Image src={logo.src} alt={logo.alt} fill sizes="96px" className="object-cover" />
+            </div>
+          );
+        })}
+      </div>
+
+      <div className="relative mx-auto hidden h-full w-[calc(var(--u)*1440)] sm:block">
       <h2
-        className="absolute text-center font-medium"
+        className="absolute text-center font-bold"
         style={{
           left: 0,
           right: 0,
@@ -49,6 +72,7 @@ export function AiDivider() {
           />
         </div>
       ))}
+      </div>
     </section>
   );
 }

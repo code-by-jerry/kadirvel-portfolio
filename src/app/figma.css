@@ -1,20 +1,19 @@
-/* Figma design layer: the frames are 1440px wide, so --u is one design pixel. */
+/*
+ * Figma design layer: the frames are 1440px wide, so --u is one design pixel.
+ * It stops at 1px: wider screens keep a centred 1440px column.
+ */
 :root {
-  --u: min(calc(100vw / 1440), 1.5px);
-}
-
-.fg {
-  --fg-track: -0.04em;
+  --u: min(calc(100vw / 1440), 1px);
 }
 
 .fg-hero {
-  font-size: calc(var(--u) * 350);
+  font-size: 22vw;
   font-weight: 700;
   letter-spacing: -0.045em;
   line-height: 1.1;
 }
 .fg-title {
-  font-size: clamp(2.75rem, 12.5vw, 6rem);
+  font-size: clamp(2.5rem, 11vw, 6rem);
   font-weight: 700;
   letter-spacing: -0.045em;
   line-height: 1;
@@ -33,7 +32,7 @@
   white-space: pre-line;
 }
 .fg-section {
-  font-size: clamp(1.5rem, 5vw, 3rem);
+  font-size: clamp(1.75rem, 7.5vw, 3rem);
   font-weight: 500;
   letter-spacing: -0.03em;
   line-height: 1;
@@ -73,7 +72,33 @@
   color: #9d9d9d;
 }
 
+/* Phones and tablets: video and website rows swipe sideways, bleeding to the screen edges. */
+@media (max-width: 1023.98px) {
+  .fg-swipe {
+    display: flex;
+    gap: 0.75rem;
+    margin-inline: -1.25rem;
+    padding-inline: 1.25rem;
+    overflow-x: auto;
+    scroll-snap-type: x mandatory;
+    scroll-padding-inline: 1.25rem;
+    scrollbar-width: none;
+  }
+  .fg-swipe > li {
+    flex: 0 0 80%;
+    scroll-snap-align: start;
+  }
+}
+@media (min-width: 640px) and (max-width: 1023.98px) {
+  .fg-swipe > li {
+    flex-basis: 44%;
+  }
+}
+
 @media (min-width: 1024px) {
+  .fg-hero {
+    font-size: calc(var(--u) * 320);
+  }
   .fg-title {
     font-size: calc(var(--u) * 150);
   }
