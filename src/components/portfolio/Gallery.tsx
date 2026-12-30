@@ -2,18 +2,15 @@
 
 import Image from "next/image";
 import { useRef, useState } from "react";
-import type { Gallery as GalleryData, Tile } from "@/content/site";
+import { frames, type Slot } from "@/content/frames";
+import type { Gallery as GalleryData } from "@/content/site";
+import { u } from "@/lib/u";
 import { Reveal } from "./Reveal";
-
-const cols = {
-  3: "grid-cols-1 sm:grid-cols-3",
-  4: "grid-cols-2 lg:grid-cols-4",
-};
 
 function PlayBadge() {
   return (
-    <span className="absolute right-3 bottom-3 flex size-11 items-center justify-center rounded-full bg-white/90 text-black shadow">
-      <svg viewBox="0 0 24 24" className="ml-0.5 size-5" fill="currentColor" aria-hidden="true">
+    <span className="absolute right-1.5 bottom-1.5 flex size-8 sm:right-3 sm:bottom-3 sm:size-11 items-center justify-center rounded-full bg-white/90 text-black shadow">
+      <svg viewBox="0 0 24 24" className="ml-0.5 size-4 sm:size-5" fill="currentColor" aria-hidden="true">
         <path d="M8 5v14l11-7z" />
       </svg>
     </span>
@@ -35,118 +32,177 @@ export function Gallery({ data, id }: { data: GalleryData; id?: string }) {
     setIndex((i) => (i === null ? i : (i + by + items.length) % items.length));
   }
 
-  // Every tile uses the shape of the first item; others are letterboxed.
-  const base = items[0];
-  const ratio = `${base.w} / ${base.h}`;
+  // Desktop slots are filled in this order: portraits first, wide videos last.
+  const order = items.map((_, i) => i);
+  if (data.kind === "grid" && data.wideLandscape) {
+    order.sort((a, b) => Number(items[a].w > items[a].h) - Number(items[b].w > items[b].h));
+  }
+  const pages = frames[data.title] ?? [];
+  const before = pages.map((_, p) => pages.slice(0, p).reduce((n, f) => n + f.slots.length, 0));
 
-  function button(item: Tile, i: number, shape?: string, fit: "cover" | "top" = "cover") {
-    const same = !shape && item.w / item.h === base.w / base.h;
-    // Full-width images must request a full-width file, or they look blurry.
-    const full = data.kind === "stack" || (shape !== undefined && item.w > item.h);
+  // Phones and tablets follow the same pages: images sit two to a row,
+  // videos and websites swipe sideways, and a single item spans the width. Items without a desktop slot join the last row.
+  const extra = order.slice(pages.reduce((n, f) => n + f.slots.length, 0));
+  const lastRow = pages.map((f) => f.slots.length > 1).lastIndexOf(true);
+
+  function card(i: number, [, , w, h]: Slot, round: boolean | undefined, full: boolean) {
+    const item = items[i];
+    const style = { aspectRatio: `${w} / ${h}` };
+    const corner = round ? "rounded-xl" : "";
+    // the phone layout is hidden on desktop, so it asks for next to nothing there
+    const sizes = full
+      ? "(min-width: 1024px) 1px, 92vw"
+      : `(min-width: 1024px) 1px, ${item.video || data.kind === "sites" ? "80vw" : "50vw"}`;
+    if (data.kind === "sites") {
+      return (
+        <div
+          className="fg-scroll w-full overflow-y-auto bg-neutral-100 shadow-lg"
+          style={style}
+          role="group"
+          aria-label={`${item.alt} (scrolls)`}
+          tabIndex={0}
+        >
+          <button type="button" onClick={() => open(i)} aria-label={`View ${item.alt}`} className="block w-full">
+            <Image src={item.src} alt={item.alt} width={item.w} height={item.h} quality={90} sizes={sizes} className="block h-auto w-full" />
+          </button>
+        </div>
+      );
+    }
     return (
       <button
         type="button"
         onClick={() => open(i)}
         aria-label={`${item.video ? "Play" : "View"} ${item.alt}`}
-        className="group relative block w-full cursor-pointer overflow-hidden bg-neutral-100"
-        style={{ aspectRatio: shape ?? ratio }}
+        className={`relative block w-full overflow-hidden bg-neutral-100 ${corner}`}
+        style={style}
       >
-        <Image
-          src={item.src}
-          alt={item.alt}
-          fill
-          quality={90}
-          sizes={full ? "100vw" : "(min-width: 1024px) 33vw, (min-width: 640px) 50vw, 100vw"}
-          className={`transition-transform duration-500 group-hover:scale-[1.03] ${
-            fit === "top" ? "object-cover object-top" : same || shape ? "object-cover" : "object-contain bg-black"
-          }`}
-        />
+        <Image src={item.src} alt={item.alt} fill quality={90} sizes={sizes} className="object-cover" />
         {item.video ? <PlayBadge /> : null}
       </button>
     );
   }
 
-  let body: React.ReactNode;
-  if (data.kind === "stack") {
-    body = (
-      <ul className="flex flex-col gap-6 lg:gap-[calc(var(--u)*40)]">
-        {items.map((item, i) => (
-          <li key={item.src}>{button(item, i, `${item.w} / ${item.h}`)}</li>
+  type Card = { i: number; slot: Slot; round?: boolean };
+  const groups: { full: boolean; slide: boolean; cards: Card[] }[] = [];
+  pages.forEach((page, p) => {
+    const ids = page.slots.map((_, s) => order[before[p] + s]).filter((i) => items[i]);
+    if (p === lastRow) ids.push(...extra);
+    const full = page.slots.length === 1;
+    const cards = ids.map((i, s) => ({
+      i,
+      slot: page.slots[s] ?? page.slots[page.slots.length - 1],
+      round: page.round,
+    }));
+    const slide = data.kind === "sites" || cards.every(({ i }) => items[i].video);
+    const previous = groups[groups.length - 1];
+    // images merge into one grid; rows of videos and websites stay sliders
+    if (!full && !slide && previous && !previous.full && !previous.slide) previous.cards.push(...cards);
+    else groups.push({ full, slide, cards });
+  });
+
+  const phone = groups.map((group, g) =>
+    group.full ? (
+      <div key={g}>{card(group.cards[0].i, group.cards[0].slot, group.cards[0].round, true)}</div>
+    ) : group.slide ? (
+      <ul key={g} className="fg-swipe">
+        {group.cards.map(({ i, slot, round }) => (
+          <li key={items[i].src}>{card(i, slot, round, false)}</li>
         ))}
       </ul>
-    );
-  } else if (data.kind === "sizes") {
-    body = (
-      <ul className="grid gap-4 sm:grid-cols-3 lg:gap-[calc(var(--u)*45)]">
-        <li className="flex flex-col gap-4 lg:gap-[calc(var(--u)*45)]">
-          {[0, 2].map((i) => (
-            <div key={items[i].src}>{button(items[i], i, "1 / 1")}</div>
-          ))}
-        </li>
-        {[1, 3].map((i) => (
-          <li key={items[i].src}>{button(items[i], i, "9 / 16")}</li>
+    ) : (
+      <ul key={g} className="grid grid-cols-2 items-center gap-3">
+        {group.cards.map(({ i, slot, round }) => (
+          <li
+            key={items[i].src}
+            className="min-w-0 last:odd:col-span-2 last:odd:mx-auto last:odd:w-[calc(50%-0.375rem)]"
+          >
+            {card(i, slot, round, false)}
+          </li>
         ))}
       </ul>
-    );
-  } else if (data.kind === "sites") {
-    body = (
-      // Widths and heights follow the design: the middle site is larger and raised.
-      <ul className="grid items-end gap-6 sm:grid-cols-[420fr_479fr_420fr] lg:gap-[calc(var(--u)*22)]">
-        {items.map((item, i) => (
-          <li key={item.src}>
+    ),
+  );
+
+  const desktop = pages.map((page, p) => (
+    <div
+      key={p}
+      className="relative mx-auto h-[calc(var(--u)*1024)] w-[calc(var(--u)*1440)] overflow-hidden"
+    >
+      {data.title && page.titleY !== undefined ? (
+        <h3 className="fg-section absolute" style={{ left: u(60), top: u(page.titleY) }}>
+          {data.title}
+        </h3>
+      ) : null}
+      {page.slots.map(([x, y, w, h], s) => {
+        const i = order[before[p] + s];
+        const item = items[i];
+        if (!item) return null;
+        const place = {
+          left: u(x),
+          top: u(y),
+          width: u(w),
+          height: u(h),
+          borderRadius: page.round ? u(12) : undefined,
+        };
+        const sizes = `(min-width: 1440px) ${w}px, ${Math.ceil((w / 1440) * 100)}vw`;
+        if (data.kind === "sites") {
+          return (
             <div
-              className="fg-scroll relative w-full overflow-y-auto bg-neutral-100 shadow-xl"
-              style={{ aspectRatio: i === 1 ? "479 / 808" : "420 / 711" }}
+              key={item.src}
+              className="fg-scroll absolute overflow-y-auto shadow-xl"
+              style={place}
               role="group"
               aria-label={`${item.alt} (scrolls)`}
               tabIndex={0}
             >
-              <Image
-                src={item.src}
-                alt={item.alt}
-                width={item.w}
-                height={item.h}
-                quality={90}
-                sizes="(min-width: 640px) 33vw, 100vw"
-                className="block h-auto w-full"
-              />
+              <button
+                type="button"
+                onClick={() => open(i)}
+                aria-label={`View ${item.alt}`}
+                className="block w-full cursor-pointer"
+              >
+                <Image
+                  src={item.src}
+                  alt={item.alt}
+                  width={item.w}
+                  height={item.h}
+                  quality={90}
+                  sizes={sizes}
+                  className="block h-auto w-full"
+                />
+              </button>
             </div>
-            <button
-              type="button"
-              onClick={() => open(i)}
-              className="fg-small mt-2 text-black/60 underline underline-offset-4"
-            >
-              View full page
-            </button>
-          </li>
-        ))}
-      </ul>
-    );
-  } else {
-    body = (
-      <ul className={`grid gap-4 lg:gap-[calc(var(--u)*45)] ${cols[data.columns]}`}>
-        {items.map((item, i) => {
-          const wide = data.wideLandscape && item.w > item.h;
-          return (
-            <li
-              key={item.src}
-              className={wide ? "order-last col-span-full overflow-hidden rounded-xl" : ""}
-            >
-              {button(item, i, wide ? `${item.w} / ${item.h}` : undefined)}
-            </li>
           );
-        })}
-      </ul>
-    );
-  }
+        }
+        return (
+          <button
+            key={item.src}
+            type="button"
+            onClick={() => open(i)}
+            aria-label={`${item.video ? "Play" : "View"} ${item.alt}`}
+            className="group absolute cursor-pointer overflow-hidden"
+            style={place}
+          >
+            <Image
+              src={item.src}
+              alt={item.alt}
+              fill
+              quality={90}
+              sizes={sizes}
+              className="object-cover transition-transform duration-500 group-hover:scale-[1.03]"
+            />
+            {item.video ? <PlayBadge /> : null}
+          </button>
+        );
+      })}
+    </div>
+  ));
 
   return (
-    <section
-      id={id}
-      className="bg-white px-5 py-14 text-black lg:px-[calc(var(--u)*60)] lg:py-[calc(var(--u)*100)]"
-    >
-      {data.title ? <h3 className="fg-section">{data.title}</h3> : null}
-      <Reveal className={data.title ? "mt-8 lg:mt-[calc(var(--u)*70)]" : ""}>{body}</Reveal>
+    <section id={id} className="bg-white px-5 py-12 text-black lg:p-0">
+      {data.title ? <h3 className="fg-section lg:hidden">{data.title}</h3> : null}
+      <Reveal className={`flex flex-col gap-3 lg:hidden ${data.title ? "mt-6" : ""}`}>{phone}</Reveal>
+      <div className="hidden lg:block">{desktop}</div>
 
       <dialog
         ref={dialog}

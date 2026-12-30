@@ -8,7 +8,7 @@ export function Contact() {
   return (
     <section
       id="contact"
-      className="relative bg-black px-5 py-16 pb-28 text-white lg:h-[calc(var(--u)*1024)] lg:p-0"
+      className="relative bg-black px-5 pt-12 pb-24 text-white lg:h-[calc(var(--u)*1024)] lg:p-0"
     >
       <h2 className={`fg-name ${ABS} lg:whitespace-nowrap`} style={at(86, 105)}>
         {contact.heading[0]}
@@ -20,7 +20,7 @@ export function Contact() {
       </p>
       <p className={`fg-name -mt-1 lg:hidden`}>{contact.heading[1]}</p>
 
-      <ul className="mt-10 space-y-4 lg:mt-0 lg:contents">
+      <ul className="mt-8 space-y-3 lg:mt-0 lg:contents">
         <li
           className={`fg-s40 tracking-[0.03em] break-all ${ABS}`}
           style={at(86, 493)}
@@ -40,7 +40,7 @@ export function Contact() {
       </ul>
 
       <h3
-        className={`fg-head mt-12 font-bold tracking-[0.03em] lg:mt-0 ${ABS}`}
+        className={`fg-head mt-8 font-bold tracking-[0.03em] lg:mt-0 ${ABS}`}
         style={at(86, 737)}
       >
         Social Links
@@ -64,7 +64,7 @@ export function Contact() {
       </ul>
 
       <div
-        className={`relative mt-12 aspect-3/4 w-full max-w-md lg:mt-0 lg:max-w-none ${ABS}`}
+        className={`relative mt-8 aspect-square w-full max-w-md sm:aspect-3/4 lg:mt-0 lg:max-w-none ${ABS}`}
         style={at(811, 143, 553, 737)}
       >
         <Image
@@ -77,7 +77,7 @@ export function Contact() {
       </div>
 
       <p
-        className={`fg-s25 mt-12 text-center tracking-[-0.04em] text-[#858585] lg:mt-0 ${ABS}`}
+        className={`fg-s25 mt-8 text-center tracking-[-0.04em] text-[#858585] lg:mt-0 ${ABS}`}
         style={at(620, 962, 201)}
       >
         {contact.thanks}
